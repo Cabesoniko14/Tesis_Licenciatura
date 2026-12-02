@@ -1,10 +1,11 @@
 # ======================  Tic-Tac-Toe: validación de los prompts antes de entrenar  ======================
 # Mide qué tan bien replica el LLM la recompensa estándar, con turnos y partidas de respuesta conocida:
-#   replica_jugada    (T1): turnos que terminan en GANA, PIERDE, BLOQUEA, EMPATE u OTRA
+#   replica_jugada    (no se entrenó, ver DEPRECADOS.md): turnos que terminan en GANA, PIERDE, BLOQUEA, EMPATE u OTRA
 #   replica_resultado (T2, T4): partidas completas que terminan en GANA, EMPATE o PIERDE
 # Los turnos salen de partidas entre dos jugadores aleatorios; el agente juega con la letra del config.
 # Uso:
-#   python validar_prompts.py --config ../configs/T1.json [--n 30] [--salida DIR]
+#   python validar_prompts.py --config ../configs/T2.json [--n 30] [--salida DIR]
+# Del config solo se usan el LLM y el juego; los valores de la recompensa están en VALORES.
 import os
 import json
 import math
@@ -24,6 +25,9 @@ from llm_reward import crear_cliente, nuevas_stats, llm_reward
 RUNS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "runs")
 SEMILLA_CASOS = 2026
 MAX_PARTIDAS = 200_000
+# Valores de la recompensa estándar por jugada (los de T0). Solo definen el orden de las opciones en el prompt;
+# los aciertos se miden por la palabra que responde el LLM.
+VALORES = {"gana": 1.0, "bloquea": 0.3, "otra": 0.0, "empate": 0.0, "pierde": -1.0}
 
 # --------------------  1. Casos de prueba --------------------
 def partida_aleatoria(rng, letra, agente_empieza):
@@ -96,7 +100,7 @@ def resumir(df, por):
 # --------------------  3. Estudio --------------------
 def correr_validacion(cfg, n, run_dir):
     letra, empieza = cfg["juego"]["letra_agente"], cfg["juego"]["agente_empieza"]
-    valores = cfg["recompensa"]["valores"]
+    valores = VALORES
     cliente, stats = crear_cliente(cfg["llm"]), nuevas_stats()
     casos = generar_casos(n, letra, empieza, SEMILLA_CASOS)
     filas, ejemplos = [], {}
@@ -174,7 +178,7 @@ if __name__ == "__main__":
     run_dir = os.path.join(args.salida, f"validacion_prompts_{datetime.now().strftime('%Y%m%d_%H%M%S')}")
     os.makedirs(run_dir, exist_ok=True)
     with open(os.path.join(run_dir, "config.json"), "w", encoding="utf-8") as f:
-        json.dump({"llm": cfg["llm"], "juego": cfg["juego"], "valores": cfg["recompensa"]["valores"],
+        json.dump({"llm": cfg["llm"], "juego": cfg["juego"], "valores": VALORES,
                    "n_por_respuesta": args.n, "semilla_casos": SEMILLA_CASOS,
                    "directivas": {k: {c: v[c] for c in v} for k, v in DIRECTIVAS.items()}},
                   f, indent=2, ensure_ascii=False)
