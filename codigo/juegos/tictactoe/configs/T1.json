@@ -36,7 +36,7 @@
   },
   "dqn": null,
   "entrenamiento": {
-    "epocas": 100,
+    "epocas": 50,
     "episodios_por_epoca": 100,
     "semilla": 42,
     "determinista": true,
