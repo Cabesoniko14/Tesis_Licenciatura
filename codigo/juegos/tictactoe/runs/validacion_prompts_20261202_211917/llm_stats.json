@@ -1,0 +1,9 @@
+{
+  "invocaciones_totales": 240,
+  "llamadas_api_totales": 244,
+  "fallbacks_totales": 2,
+  "errores_api_totales": 0,
+  "tiempo_respuesta_total_segundos": 69.39161357399968,
+  "tokens_entrada_totales": 96442,
+  "tokens_salida_totales": 1066
+}

@@ -1,0 +1,9 @@
+directiva,esperado,(sin respuesta),EMPATE,GANA,OTRA,PIERDE
+replica_jugada,BLOQUEA,0,0,1,29,0
+replica_jugada,EMPATE,1,1,0,28,0
+replica_jugada,GANA,0,0,30,0,0
+replica_jugada,OTRA,0,0,0,29,1
+replica_jugada,PIERDE,0,0,0,5,25
+replica_resultado,EMPATE,0,27,3,0,0
+replica_resultado,GANA,0,0,30,0,0
+replica_resultado,PIERDE,1,0,0,0,29
