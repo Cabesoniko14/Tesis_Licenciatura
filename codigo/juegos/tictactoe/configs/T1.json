@@ -5,30 +5,18 @@
     "agente_empieza": true,
     "letra_agente": "X"
   },
-  "descripcion": "Q-Learning tabular, LLM réplica de T0 evaluando cada jugada (ve el turno completo)",
+  "descripcion": "Q-Learning tabular, recompensa estándar solo al final de la partida",
   "agente": "qlearning",
   "recompensa": {
-    "fuente": "llm",
-    "directiva": "replica_jugada",
-    "cuando": "por_jugada",
+    "fuente": "estandar",
+    "cuando": "fin_partida",
     "valores": {
       "gana": 1.0,
-      "bloquea": 0.3,
-      "otra": 0.0,
       "empate": 0.0,
       "pierde": -1.0
     }
   },
-  "llm": {
-    "proveedor": "deepinfra",
-    "base_url": "https://api.deepinfra.com/v1/openai",
-    "modelo": "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
-    "temperatura": 0.0,
-    "max_tokens": 10,
-    "reintentos": 3,
-    "fallback": 0.0,
-    "api_key_env": "DEEPINFRA_API_KEY"
-  },
+  "llm": null,
   "qlearning": {
     "alpha": 0.1,
     "gamma": 0.9,
@@ -36,7 +24,7 @@
   },
   "dqn": null,
   "entrenamiento": {
-    "epocas": 50,
+    "epocas": 100,
     "episodios_por_epoca": 100,
     "semilla": 42,
     "determinista": true,
