@@ -1,0 +1,35 @@
+{
+  "id": "T4",
+  "descripcion": "DQN, LLM evalúa solo el resultado al final de la partida",
+  "partidas": 10000,
+  "victorias": 7959,
+  "empates": 708,
+  "derrotas": 1333,
+  "winrate_entrenamiento_%": 79.59,
+  "greedy_final_%": {
+    "victorias": 93.0,
+    "empates": 1.0,
+    "derrotas": 6.0
+  },
+  "tiempo_total_segundos": 4315.8,
+  "llm": {
+    "invocaciones_totales": 10000,
+    "llamadas_api_totales": 10111,
+    "fallbacks_totales": 53,
+    "errores_api_totales": 5,
+    "tiempo_respuesta_total_segundos": 4157.606109596045,
+    "tokens_entrada_totales": 3304539,
+    "tokens_salida_totales": 42006
+  },
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "acuerdo_llm": {
+    "acuerdo_%": 98.87,
+    "por_categoria_esperada_%": {
+      "EMPATE": 91.24,
+      "GANA": 100.0,
+      "PIERDE": 96.17
+    },
+    "tiempo_llm_%": 96.3
+  }
+}
