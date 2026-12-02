@@ -1,0 +1,18 @@
+{
+  "id": "T1",
+  "descripcion": "Q-Learning tabular, recompensa estándar solo al final de la partida",
+  "partidas": 10000,
+  "victorias": 8806,
+  "empates": 627,
+  "derrotas": 567,
+  "winrate_entrenamiento_%": 88.06,
+  "greedy_final_%": {
+    "victorias": 96.0,
+    "empates": 4.0,
+    "derrotas": 0.0
+  },
+  "tiempo_total_segundos": 3.83,
+  "llm": null,
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130"
+}
