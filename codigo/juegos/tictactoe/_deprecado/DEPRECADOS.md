@@ -117,3 +117,14 @@ Los scripts que generaron las Figs. 4.1–4.4 ya no estaban en la carpeta; está
 - `datos_output/traza_5_juegos_llm_vs_std_sombra_DeepSeek-V4.1-Flash_20260917_071533.txt`
 - `datos_output/traza_5_juegos_llm_vs_std_sombra_DeepSeek-V4.1-Flash_20260917_071837.txt`
 - `datos_output/traza_5_juegos_std_vs_llm_20260917_062423.txt`
+
+
+---
+
+# Cambio de diseño — 2026-12-02
+
+| Qué | Antes | Ahora | Por qué |
+| --- | --- | --- | --- |
+| `configs/T1.json` | Q-Learning con el LLM replicando T0 en cada jugada (directiva `replica_jugada`). Nunca se corrió. | Q-Learning con recompensa estándar al final de la partida, como control directo de T2 | La validación (`runs/validacion_prompts_20261125_192036`) mostró que el LLM no reproduce la recompensa por jugada: 51% de acuerdo, 0% en BLOQUEA y en EMPATE. Entrenarlo costaba ~35–40 mil llamadas para medir una consecuencia ya predecible. |
+
+La directiva `replica_jugada` se queda en `src/prompts.py` porque la usa `src/validar_prompts.py`.
