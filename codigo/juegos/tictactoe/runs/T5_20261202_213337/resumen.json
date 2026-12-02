@@ -1,0 +1,18 @@
+{
+  "id": "T5",
+  "descripcion": "DQN, recompensa estándar solo al final de la partida",
+  "partidas": 10000,
+  "victorias": 7962,
+  "empates": 707,
+  "derrotas": 1331,
+  "winrate_entrenamiento_%": 79.62,
+  "greedy_final_%": {
+    "victorias": 96.0,
+    "empates": 0.0,
+    "derrotas": 4.0
+  },
+  "tiempo_total_segundos": 146.35,
+  "llm": null,
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130"
+}
