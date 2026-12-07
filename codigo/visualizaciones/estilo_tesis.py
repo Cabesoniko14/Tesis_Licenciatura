@@ -11,7 +11,8 @@ Reglas:
    - Barras, áreas y violines: relleno con alpha 0.35 y borde sólido del mismo color.
    - Texto principal #0b0b0b, secundario #52514e, grid #e1e0d9, fondo #fcfcfb.
 2. Tipografía: DejaVu Sans. Título 15 negrita, subtítulo 11, ejes 11, ticks 10, datos 9, pie 8.5.
-3. Estructura: la arma terminar() al final de cada gráfica (título, subtítulo, regla, leyenda horizontal y pie).
+3. Estructura: la arma terminar() al final de cada gráfica (subtítulo, regla, leyenda horizontal y pie). El título no se
+   dibuja (MOSTRAR_TITULO = False) porque va como caption en Overleaf.
 4. Datos: etiqueta de valor al final de cada barra; porcentajes con un decimal.
 """
 
@@ -45,6 +46,7 @@ FILL_ALPHA = 0.35
 
 MARGEN_X = 0.34     # margen lateral en pulgadas
 ANCHO = 11          # ancho de las figuras en pulgadas (en Overleaf se escalan a \textwidth)
+MOSTRAR_TITULO = False  # el título va como caption en Overleaf; se sigue pasando a cada gráfica para tenerlo a la mano
 
 plt.rcParams["font.family"] = "sans-serif"
 plt.rcParams["font.sans-serif"] = ["DejaVu Sans"]
@@ -105,17 +107,17 @@ def _items(etiquetas, colores, tipo="barra"):
 
 
 def terminar(fig, titulo, subtitulo=None, items=None, fuente=None):
-    """Encabezado (título y subtítulo), regla, leyenda y pie. Va al final de cada gráfica."""
+    """Encabezado (subtítulo y, si MOSTRAR_TITULO, título), regla, leyenda y pie. Va al final de cada gráfica."""
     w, h = fig.get_size_inches()
     util = w - 2 * MARGEN_X
     y = 0.22
-    lt = _envolver(titulo, util, 15, negrita=True)
-    fig.text(MARGEN_X / w, 1 - y / h, "\n".join(lt), ha="left", va="top", fontsize=15, fontweight="bold", color=TEXT_PRIMARY,
-             linespacing=1.2)
-    y += 15 / 72 * (1.18 + (len(lt) - 1) * 1.2)
+    if MOSTRAR_TITULO and titulo:
+        lt = _envolver(titulo, util, 15, negrita=True)
+        fig.text(MARGEN_X / w, 1 - y / h, "\n".join(lt), ha="left", va="top", fontsize=15, fontweight="bold", color=TEXT_PRIMARY,
+                 linespacing=1.2)
+        y += 15 / 72 * (1.18 + (len(lt) - 1) * 1.2) + 0.08
     if subtitulo:
         ls = _envolver(subtitulo, util, 11)
-        y += 0.08
         fig.text(MARGEN_X / w, 1 - y / h, "\n".join(ls), ha="left", va="top", fontsize=11, color=TEXT_SECONDARY, linespacing=1.35)
         y += 11 / 72 * (1.18 + (len(ls) - 1) * 1.35)
     y += 0.16
@@ -370,3 +372,41 @@ def grafica_barras_exp(serie, titulo, subtitulo=None, xlabel="", fmt="{:,.0f}", 
         _ejes_valor(ax, "x", fmt)
     _etiquetas_ejes(ax, xlabel=xlabel)
     return terminar(fig, titulo, subtitulo, _items([NOMBRES[e] for e in exps], [COLORES[e] for e in exps]), fuente)
+
+
+
+def grafica_tableros(tableros, titulo, subtitulo=None, fmt="{:.0f}%", fuente=None):
+    """Tableros de 3x3 con el % de veces que se juega cada casilla. Una columna por experimento (en su color) y una
+    fila por vista. tableros = {etiqueta de la fila: {id: Serie o arreglo de 9 valores, casillas 0–8}}.
+    La escala de color es común dentro de cada fila, para comparar experimentos."""
+    filas = list(tableros)
+    exps = list(tableros[filas[0]])
+    nf, nc = len(filas), len(exps)
+    lado = 3.1
+    fig, axs = plt.subplots(nf, nc, figsize=(ANCHO, lado * nf + 2.6), squeeze=False)
+    fig.patch.set_facecolor(SURFACE)
+    for i, fila in enumerate(filas):
+        vmax = max(np.nanmax(np.asarray(tableros[fila][e], dtype=float)) for e in exps)
+        for j, exp in enumerate(exps):
+            ax = axs[i, j]
+            v = np.asarray(tableros[fila][exp], dtype=float).reshape(3, 3)
+            cmap = LinearSegmentedColormap.from_list("escala", [SURFACE, COLORES[exp]])
+            ax.imshow(v, cmap=cmap, vmin=0, vmax=vmax)
+            for r in range(3):
+                for c in range(3):
+                    oscuro = v[r, c] > 0.6 * vmax
+                    ax.text(c, r, fmt.format(v[r, c]), ha="center", va="center", fontsize=11,
+                            color="white" if oscuro else TEXT_CELDA, fontweight="bold" if oscuro else "normal")
+            for k in (0.5, 1.5):
+                ax.axhline(k, color=TEXT_PRIMARY, lw=1.2)
+                ax.axvline(k, color=TEXT_PRIMARY, lw=1.2)
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for sp in ax.spines.values():
+                sp.set_visible(False)
+            if i == 0:
+                ax.set_title(NOMBRES[exp], fontsize=10, fontweight="bold", color=TEXT_PRIMARY, pad=8)
+            if j == 0:
+                ax.set_ylabel(fila, fontsize=11, color=TEXT_SECONDARY, labelpad=10)
+    items = _items([NOMBRES[e] for e in exps], [COLORES[e] for e in exps])
+    return terminar(fig, titulo, subtitulo, items, fuente)
